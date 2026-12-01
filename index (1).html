@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Our Advent Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f4c95d;--red:#c8223a;--ink:#fff7ea}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font-family:'Poppins',system-ui,sans-serif;
+ background:radial-gradient(1200px 700px at 50% -10%,#3a1a52 0%,transparent 60%),linear-gradient(180deg,#0b1330 0%,#1b0f2e 55%,#2a0f2e 100%);background-attachment:fixed}
+canvas#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+canvas#fx{position:fixed;inset:0;z-index:200;pointer-events:none}
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:36px 16px 60px}
+h1{font-family:'Playfair Display',serif;font-weight:800;font-size:clamp(30px,7vw,56px);text-align:center;margin:0 0 6px;
+ background:linear-gradient(90deg,#ffe9a8,#f4c95d,#ff9aa9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;opacity:.85;margin:0 0 6px}
+.status{text-align:center;font-size:14px;color:var(--gold);margin:0 0 26px;min-height:20px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:640px){.grid{grid-template-columns:repeat(4,1fr);gap:9px}}
+.door{aspect-ratio:1;border:2px solid rgba(244,201,93,.4);border-radius:16px;position:relative;cursor:pointer;display:grid;place-items:center;
+ background:linear-gradient(145deg,#d02a44,#8a1030);color:#fff;font:800 clamp(20px,4.6vw,32px) 'Playfair Display',serif;
+ box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .2s,filter .2s;padding:0}
+.door:hover{transform:translateY(-3px) scale(1.03)}
+.door .ico{display:none;font-size:clamp(22px,5.5vw,38px)}
+.door .lock{display:none;position:absolute;right:7px;bottom:5px;font-size:12px}
+.door .fl{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;display:none}
+.door .tick{position:absolute;top:5px;right:7px;font-size:13px;display:none}
+.door.locked{filter:saturate(.3) brightness(.65)}
+.door.locked .lock{display:block}
+.door.ready{animation:pulse 2s infinite}
+.door.opened{background:linear-gradient(145deg,#fff3d6,#f4c95d);color:#5a1020;animation:none}
+.door.opened .num{position:absolute;top:5px;left:9px;font-size:12px}
+.door.opened .ico{display:block}
+.door.opened .fl{display:block}
+.door.redeemed .tick{display:block}
+.door.shake{animation:shake .4s}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(244,201,93,.55),0 6px 18px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 10px rgba(244,201,93,0),0 6px 18px rgba(0,0,0,.4)}}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.door.finale{grid-column:1/-1;aspect-ratio:auto;padding:30px 12px;border-radius:22px;border-color:#ffe08a;
+ background:linear-gradient(120deg,#7a5b00,#f4c95d 40%,#fff1b8 55%,#f4c95d 70%,#7a5b00);background-size:200% 100%;animation:shine 4s linear infinite;color:#4a1020}
+.door.finale .num{position:static;font-size:clamp(22px,5vw,34px)}
+.door.finale .ico{display:none}
+.door.finale.ready{animation:shine 3s linear infinite,pulse 1.6s infinite}
+.door.finale.opened .ico{display:inline;margin-right:8px}
+.door.finale.locked{filter:saturate(.4) brightness(.6)}
+.door.finale .lock{font-size:18px}
+@keyframes shine{to{background-position:-200% 0}}
+.overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,6,20,.8);backdrop-filter:blur(6px)}
+.overlay.show{display:flex}
+.ticket{width:min(440px,100%);background:#fff8ec;color:#3a1020;border-radius:20px;padding:28px 24px 22px;text-align:center;position:relative;
+ box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .45s cubic-bezier(.2,1.4,.4,1);
+ background-image:radial-gradient(circle at 0 50%,#0b1330 14px,transparent 15px),radial-gradient(circle at 100% 50%,#0b1330 14px,transparent 15px)}
+@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+.ticket .badge{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b3203a;font-weight:600}
+.ticket .big{font-size:60px;margin:6px 0}
+.ticket h2{font-family:'Playfair Display',serif;font-size:28px;margin:4px 0 10px}
+.ticket p{margin:0 0 14px;line-height:1.5}
+.ticket .heat{font-size:14px;color:#c8223a;margin-bottom:10px;font-weight:600}
+.ticket .fine{font-size:11px;opacity:.6;border-top:2px dashed #d9b9a0;padding-top:10px;margin-top:6px}
+.btns{display:flex;gap:10px;justify-content:center;margin:6px 0 12px;flex-wrap:wrap}
+button.b{border:0;border-radius:999px;padding:12px 22px;font:600 15px 'Poppins',sans-serif;cursor:pointer}
+button.b.p{background:linear-gradient(135deg,#d02a44,#8a1030);color:#fff}
+button.b.s{background:#f1e2cc;color:#5a1020}
+button.b:disabled{opacity:.6;cursor:default}
+#finale{background:radial-gradient(circle at 50% 40%,#4a1a60,#0a0620 70%);z-index:150;overflow:auto}
+#finale .inner{text-align:center;max-width:560px;padding:20px;animation:pop .8s cubic-bezier(.2,1.3,.4,1)}
+#finale h2{font-family:'Playfair Display',serif;font-size:clamp(34px,9vw,64px);margin:0 0 6px;
+ background:linear-gradient(90deg,#ffe9a8,#f4c95d,#ff9aa9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#finale .gift{font-size:clamp(70px,20vw,130px);animation:bounce 1.4s infinite}
+@keyframes bounce{50%{transform:translateY(-14px) scale(1.06)}}
+#finale .card{background:rgba(255,248,236,.96);color:#3a1020;border-radius:18px;padding:20px;margin:16px 0}
+#finale .card h3{font-family:'Playfair Display',serif;font-size:26px;margin:0 0 8px}
+#finale .card p{margin:0 0 8px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111a3a;color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;z-index:300;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+footer{text-align:center;opacity:.55;font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+<main>
+  <h1 id="title">Your Advent Calendar</h1>
+  <p class="sub" id="sub"></p>
+  <p class="status" id="status"></p>
+  <div class="grid" id="grid"></div>
+  <footer>A new door opens every day until Christmas 🎄</footer>
+</main>
+
+<div class="overlay" id="modal">
+  <div class="ticket" id="ticket"></div>
+</div>
+<div class="overlay" id="finale"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ EDIT THIS PART ============ */
+const CONFIG = {
+  HIS_NAME: "Babe",              // what you call him
+  MY_NAME: "Me",                 // your name, shown in the sign-off
+  MY_EMAIL: "",                  // optional: your email. When he taps "Redeem", it opens an email to you
+  YEAR: 2026,
+  FINALE_TITLE: "A Weekend Away, Just Us",
+  FINALE_TEXT: "I've booked us a weekend away. Pack a bag, leave everything else to me. Details: ______ (add dates, place, what you've planned)."
+};
+
+// s = spice level: 0 sweet, 1-3 flames
+const COUPONS = [
+ {e:"🥞", t:"Breakfast in Bed", d:"I make it, I bring it, I clean up. Pancakes optional but strongly encouraged.", s:0},
+ {e:"💆", t:"The Slow Massage", d:"30 minutes, warm oil, zero rushing. Hands may wander if you ask nicely.", s:1},
+ {e:"🎬", t:"You Pick the Movie", d:"Your choice, no eye-rolls, no phone scrolling from me. Snacks included.", s:0},
+ {e:"☕", t:"Hot Chocolate Date", d:"Extra marshmallows, a blanket, and me glued to your side until the mug is empty.", s:0},
+ {e:"🍫", t:"Blindfolded Taste Test", d:"You're blindfolded, I feed you things. Chocolate, strawberries, and a few surprises. Guess correctly and win a prize.", s:2},
+ {e:"🧹", t:"Chore-Free Day", d:"Dishes, laundry, bins, all mine. You do absolutely nothing. Go.", s:0},
+ {e:"💌", t:"A Handwritten Love Letter", d:"Real paper, real ink, real feelings. You may keep it forever.", s:0},
+ {e:"🎶", t:"Living Room Dance Party", d:"Your playlist, my terrible moves. Slow dance finale compulsory.", s:0},
+ {e:"🧞", t:"Your Wish, My Command", d:"One wish, evening edition. I'll make it happen. After dark, no questions asked.", s:2},
+ {e:"🍝", t:"Your Favourite Dinner", d:"I cook your absolute favourite meal. Candles lit. Pants optional (I'm not judging).", s:1},
+ {e:"🚗", t:"Christmas Lights Drive", d:"We drive around, look at the lights, sing badly, and steam up the windows if you're lucky.", s:1},
+ {e:"🚿", t:"Water-Saving Initiative", d:"We shower together. For the planet. Duration: as long as the hot water lasts.", s:2},
+ {e:"🤗", t:"Unlimited Hugs", d:"Valid all day. Each hug lasts at least 20 seconds. Kisses also redeemable.", s:0},
+ {e:"🎲", t:"Game Night, Your Rules", d:"You pick the game. Loser does a forfeit chosen by the winner. Choose wisely.", s:1},
+ {e:"👗", t:"You Choose My Outfit", d:"You pick exactly what I wear for the evening (or what I don't). I'll be modelling it all night.", s:3},
+ {e:"🐾", t:"Back Scratch & Cuddle", d:"Tracing patterns, scratching, hair stroking. Until you fall asleep, or don't.", s:0},
+ {e:"😴", t:"Sleep-In Pass", d:"You sleep as late as you like. I handle the morning, coffee ready when you wake.", s:0},
+ {e:"🃏", t:"Truth or Dare: After Dark", d:"Just us, a bottle of something nice, and no skipping. Every dare must be completed.", s:2},
+ {e:"🍿", t:"Surprise Snack Run", d:"Any snack, any time, I'll go get it. Midnight? Midnight is fine.", s:0},
+ {e:"🦶", t:"Foot Rub + Your Show", d:"Feet in my lap, your favourite series on, and absolutely no talking over it.", s:0},
+ {e:"🙈", t:"Blindfold Night", d:"You trust me, I take it from there. Safe word: gingerbread. Everything else is a surprise.", s:3},
+ {e:"🧭", t:"Mystery Mini Adventure", d:"I plan a few hours somewhere you'll like. You just show up and say yes.", s:0},
+ {e:"💯", t:"10 Reasons I Love You", d:"I'll read them out loud, face to face. Eye contact is part of the deal.", s:0},
+ {e:"🕯️", t:"Christmas Eve Candlelit Night", d:"Matching pyjamas, candles, a fancy dinner at home, and dessert in the bedroom.", s:2}
+];
+/* ========================================= */
+
+const params = new URLSearchParams(location.search);
+const PREVIEW = params.has('preview');   // add ?preview=1 to the link to unlock every door (for testing)
+const KEY_O = 'adv'+CONFIG.YEAR+'_opened', KEY_R = 'adv'+CONFIG.YEAR+'_redeemed';
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return window['_'+k]||{}}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){window['_'+k]=v}}
+};
+let opened = store.get(KEY_O), redeemed = store.get(KEY_R);
+const $ = id => document.getElementById(id);
+const flames = n => '🔥'.repeat(n);
+const unlocked = d => PREVIEW || new Date() >= new Date(CONFIG.YEAR, 11, d, 0, 0, 0);
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2400)}
+
+function render(){
+  $('title').textContent = "Merry Christmas, " + CONFIG.HIS_NAME;
+  $('sub').textContent = "25 days, 25 little gifts from me to you. One door a day, no peeking.";
+  const g = $('grid'); g.innerHTML = '';
+  let ready = 0;
+  for(let d=1; d<=25; d++){
+    const c = COUPONS[d-1] || COUPONS[0];
+    const b = document.createElement('button');
+    const isU = unlocked(d), isO = !!opened[d];
+    b.className = 'door' + (d===25?' finale':'') + (isU?'':' locked') + (isU&&!isO?' ready':'') + (isO?' opened':'') + (redeemed[d]?' redeemed':'');
+    if(isU && !isO) ready++;
+    if(d===25){
+      b.innerHTML = '<span><span class="ico">🎁</span><span class="num">'+(isO?'The Grand Finale':'✨ Day 25: The Grand Finale ✨')+'</span></span><span class="lock">🔒</span>';
+    } else {
+      b.innerHTML = '<span class="num">'+d+'</span><span class="ico">'+c.e+'</span><span class="fl">'+flames(c.s)+'</span><span class="lock">🔒</span><span class="tick">✅</span>';
+    }
+    b.setAttribute('aria-label','Door '+d);
+    b.onclick = () => clickDoor(d, b);
+    g.appendChild(b);
+  }
+  $('status').textContent = ready ? (ready===1?'1 door is waiting for you ✨':ready+' doors are waiting for you ✨') : 'All open doors collected. Come back tomorrow 💛';
+}
+
+function clickDoor(d, el){
+  if(!unlocked(d)){
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    toast(d===25 ? "The Grand Finale opens on Christmas Day. Patience! 😏" : "Not yet! Door "+d+" opens on Dec "+d+" 🎄");
+    return;
+  }
+  const first = !opened[d];
+  opened[d] = true; store.set(KEY_O, opened);
+  const r = el.getBoundingClientRect();
+  if(first && d!==25) burst(r.left+r.width/2, r.top+r.height/2, 60);
+  if(d===25) showFinale(); else showCoupon(d);
+  render();
+}
+
+function redeemBtn(d, label){
+  return redeemed[d] ? '<button class="b s" disabled>✅ Redeemed '+redeemed[d]+'</button>'
+                     : '<button class="b p" data-redeem="'+d+'">'+label+'</button>';
+}
+
+function showCoupon(d){
+  const c = COUPONS[d-1];
+  $('ticket').innerHTML =
+    '<span class="badge">Coupon · Day '+d+'</span><div class="big">'+c.e+'</div><h2></h2><p></p>' +
+    (c.s ? '<div class="heat">'+flames(c.s)+' '+['','Warming up','Getting hot','Absolutely scandalous'][c.s]+'</div>' : '') +
+    '<div class="btns">'+redeemBtn(d,'Redeem this coupon')+'<button class="b s" data-close>Close</button></div>' +
+    '<div class="fine">Valid for one use. Non-transferable, no cash value, redeemable on request with 100% enthusiasm. Never expires.</div>';
+  $('ticket').querySelector('h2').textContent = c.t;
+  $('ticket').querySelector('p').textContent = c.d;
+  $('modal').classList.add('show');
+}
+
+function doRedeem(d, title){
+  const when = new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  redeemed[d] = when; store.set(KEY_R, redeemed);
+  burst(innerWidth/2, innerHeight/2, 90);
+  if(CONFIG.MY_EMAIL){
+    const sub = encodeURIComponent('🎟️ Coupon redeemed: '+title);
+    const body = encodeURIComponent('Hey, I\'m redeeming Day '+d+': "'+title+'". When are you ready? 😏');
+    setTimeout(()=>{location.href='mailto:'+CONFIG.MY_EMAIL+'?subject='+sub+'&body='+body},700);
+  } else toast('Redeemed! Show your coupon to the issuer 😉');
+  closeAll(); render();
+}
+
+function showFinale(){
+  const f = $('finale');
+  f.innerHTML = '<div class="inner"><div class="gift">🎁</div><h2>MERRY CHRISTMAS, '+'<span id="fn"></span>!</h2>' +
+    '<p style="opacity:.9">You made it to the very last door.</p>' +
+    '<div class="card"><h3 id="ft"></h3><p id="fx2"></p>'+
+    '<p style="font-size:13px;opacity:.7">Valid forever. Non-negotiable. 🔥🔥🔥</p>'+
+    '<div class="btns">'+redeemBtn(25,'Redeem my grand finale')+'<button class="b s" data-close>Close</button></div></div>' +
+    '<p style="font-family:Playfair Display,serif;font-size:22px">I love you. Always yours,<br><span id="fm"></span> ❤️</p></div>';
+  f.querySelector('#fn').textContent = CONFIG.HIS_NAME.toUpperCase();
+  f.querySelector('#ft').textContent = CONFIG.FINALE_TITLE;
+  f.querySelector('#fx2').textContent = CONFIG.FINALE_TEXT;
+  f.querySelector('#fm').textContent = CONFIG.MY_NAME;
+  f.classList.add('show');
+  fireworksShow();
+}
+
+function closeAll(){ $('modal').classList.remove('show'); $('finale').classList.remove('show'); stopShow(); }
+
+document.addEventListener('click', e=>{
+  const t = e.target;
+  if(t.closest('[data-close]') || t===$('modal')) closeAll();
+  const r = t.closest('[data-redeem]');
+  if(r){ const d=+r.dataset.redeem; doRedeem(d, d===25?CONFIG.FINALE_TITLE:COUPONS[d-1].t); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(); });
+
+/* ---------- snow ---------- */
+const sc = $('snow'), sx = sc.getContext('2d'); let flakes=[];
+function sizeSnow(){sc.width=innerWidth;sc.height=innerHeight;flakes=Array.from({length:Math.min(90,Math.floor(innerWidth/12))},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*2.2+.6,v:Math.random()*.8+.3,o:Math.random()*.5+.3}))}
+function snow(){sx.clearRect(0,0,sc.width,sc.height);flakes.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/40)*.4;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width}sx.globalAlpha=f.o;sx.fillStyle='#fff';sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()});requestAnimationFrame(snow)}
+addEventListener('resize',sizeSnow); sizeSnow(); snow();
+
+/* ---------- confetti / fireworks ---------- */
+const fc = $('fx'), fx = fc.getContext('2d'); let ps=[], fwTimer=null;
+function sizeFx(){fc.width=innerWidth;fc.height=innerHeight} addEventListener('resize',sizeFx); sizeFx();
+const COLORS=['#f4c95d','#ff5a76','#ffffff','#7ad7ff','#b78bff','#ffa94d'];
+function burst(x,y,n,spread=7){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*spread+1.5;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,life:70+Math.random()*40,c:COLORS[Math.random()*COLORS.length|0],r:Math.random()*3+1.5,g:.12})}}
+function rain(n){for(let i=0;i<n;i++)ps.push({x:Math.random()*innerWidth,y:-10,vx:Math.random()*2-1,vy:Math.random()*3+2,life:260,c:COLORS[Math.random()*COLORS.length|0],r:Math.random()*4+2,g:.02,sq:1})}
+function loop(){fx.clearRect(0,0,fc.width,fc.height);ps=ps.filter(p=>p.life>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;fx.globalAlpha=Math.min(1,p.life/40);fx.fillStyle=p.c;if(p.sq)fx.fillRect(p.x,p.y,p.r*1.6,p.r);else{fx.beginPath();fx.arc(p.x,p.y,p.r,0,7);fx.fill()}});requestAnimationFrame(loop)}
+loop();
+function fireworksShow(){stopShow();let n=0;
+  const go=()=>{burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.4),110,9);if(n++%3===0)rain(40)};
+  go(); fwTimer=setInterval(go,650);}
+function stopShow(){if(fwTimer){clearInterval(fwTimer);fwTimer=null}}
+
+render();
+</script>
+</body>
+</html>
